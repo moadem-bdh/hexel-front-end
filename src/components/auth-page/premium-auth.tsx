@@ -4,20 +4,25 @@ import * as React from "react";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
-import { Mail, Lock, User, Shield, Phone, AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Mail, Lock, User, Shield, Phone, AlertTriangle, Loader2 } from "lucide-react";
+import useForm from "@/hooks/useForm";
+import { useAuth, dashboardHome } from "@/contexts/AuthContext";
+import { isEmail } from "@/lib/validation";
 
 type AuthMode = "login" | "signup";
 
 interface AuthFormProps {
   initialMode?: AuthMode;
   className?: string;
+  // Where to go after a successful login / registration (e.g. back to a course)
+  redirectTo?: string;
 }
 
 // ----------------------------------------------------------------------------
-// ERRORS  <-- fill this in later (validation / backend)
-// An empty object = no errors shown. Put a message to show it, e.g.
-//   email: "Enter a valid email address"
-// Later: replace this with state, e.g. const [errors, setErrors] = useState<FormErrors>({})
+// ERRORS
+// An empty object = no errors shown. validate() fills it before submitting.
 // ----------------------------------------------------------------------------
 type FormErrors = Partial<
   Record<
@@ -26,15 +31,32 @@ type FormErrors = Partial<
   >
 >;
 
-const errors: FormErrors = {
-  // general: "Wrong email or password",
-  // name: "Name is required",
-  // phone: "Invalid phone number",
-  // email: "Enter a valid email address",
-  // password: "At least 8 characters",
-  // confirmPassword: "Passwords don't match",
-  // agreeToTerms: "You must agree to the terms",
+type AuthFields = {
+  name?: string;
+  phone?: string;
+  email?: string;
+  password?: string;
+  confirmPassword?: string;
 };
+
+function validate(mode: AuthMode, form: AuthFields, agreeToTerms: boolean): FormErrors {
+  const errors: FormErrors = {};
+  if (!isEmail(form.email ?? "")) errors.email = "Enter a valid email address";
+  if (!form.password) errors.password = "Password is required";
+  if (mode === "signup") {
+    if (!form.name?.trim()) errors.name = "Name is required";
+    if (!/^[+\d][\d\s-]{7,}$/.test(form.phone ?? "")) errors.phone = "Enter a valid phone number";
+    if ((form.password ?? "").length < 8) errors.password = "At least 8 characters";
+    if (form.password !== form.confirmPassword) errors.confirmPassword = "Passwords don't match";
+    if (!agreeToTerms) errors.agreeToTerms = "You must agree to the terms";
+  }
+  return errors;
+}
+
+// Only allow redirects inside this site
+function safeRedirect(path?: string) {
+  return path && path.startsWith("/") && !path.startsWith("//") ? path : undefined;
+}
 
 // ----------------------------------------------------------------------------
 // ANIMATION
@@ -195,16 +217,44 @@ const Field: React.FC<{
 // ----------------------------------------------------------------------------
 // AUTH FORM
 // ----------------------------------------------------------------------------
-export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
+export function AuthForm({ initialMode = "login", className, redirectTo }: AuthFormProps) {
   const [mode, setMode] = React.useState<AuthMode>(initialMode);
   const [direction, setDirection] = React.useState(1); // 1 = login -> signup
   const [measureRef, height] = useMeasure();
+  const { form, onChangeSetForm } = useForm({});
+  const [agreeToTerms, setAgreeToTerms] = React.useState(false);
+  const [errors, setErrors] = React.useState<FormErrors>({});
+  const [loading, setLoading] = React.useState(false);
+  const { login, register } = useAuth();
+  const router = useRouter();
 
   const switchMode = (next: AuthMode) => {
     if (next === mode) return;
     setDirection(next === "signup" ? 1 : -1);
     setMode(next);
+    setErrors({});
   };
+
+  // FRONTEND DEMO: login() / register() use the mock API (see services/mockApi.ts)
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const nextErrors = validate(mode, form, agreeToTerms);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) return;
+
+    setLoading(true);
+    try {
+      const session =
+        mode === "login"
+          ? await login(form.email, form.password)
+          : await register({ fullName: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), password: form.password });
+      // Back to the selected course if there is one, otherwise the dashboard
+      router.push(safeRedirect(redirectTo) ?? dashboardHome[session.role]);
+    } catch (error) {
+      setErrors({ general: (error as Error).message });
+      setLoading(false);
+    }
+  }
 
   const isLogin = mode === "login";
 
@@ -294,7 +344,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
               animate="center"
               exit="exit"
               className="space-y-3"
-              // TODO (backend): add action / onSubmit
+              onSubmit={handleSubmit}
+              noValidate
             >
               {/* General error banner (e.g. "Wrong email or password") */}
               <AnimatePresence initial={false}>
@@ -323,6 +374,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="email" icon={<Mail className="h-4 w-4" />} error={errors.email}>
                       <input
                         name="email"
+                        value={form.email ?? ""}
+                        onChange={onChangeSetForm}
                         type="email"
                         autoComplete="email"
                         placeholder="Email address"
@@ -335,6 +388,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="password" icon={<Lock className="h-4 w-4" />} error={errors.password}>
                       <input
                         name="password"
+                        value={form.password ?? ""}
+                        onChange={onChangeSetForm}
                         type="password"
                         autoComplete="current-password"
                         placeholder="Password"
@@ -352,12 +407,12 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                       />
                       <span className="text-xs text-muted-foreground">Remember me</span>
                     </label>
-                    <button
-                      type="button"
+                    <Link
+                      href="/auth/forgot-password"
                       className="text-xs text-primary hover:text-primary/80 transition-colors"
                     >
                       Forgot password?
-                    </button>
+                    </Link>
                   </motion.div>
                 </>
               ) : (
@@ -366,6 +421,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="name" icon={<User className="h-4 w-4" />} error={errors.name}>
                       <input
                         name="name"
+                        value={form.name ?? ""}
+                        onChange={onChangeSetForm}
                         type="text"
                         autoComplete="name"
                         placeholder="Full name"
@@ -375,9 +432,11 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="phone" icon={<Phone className="h-4 w-4" />} error={errors.phone}>
                       <input
                         name="phone"
+                        value={form.phone ?? ""}
+                        onChange={onChangeSetForm}
                         type="tel"
                         autoComplete="tel"
-                        placeholder="Phone (optional)"
+                        placeholder="Phone number"
                         {...fieldProps("phone", errors.phone)}
                       />
                     </Field>
@@ -387,6 +446,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="email" icon={<Mail className="h-4 w-4" />} error={errors.email}>
                       <input
                         name="email"
+                        value={form.email ?? ""}
+                        onChange={onChangeSetForm}
                         type="email"
                         autoComplete="email"
                         placeholder="Email address"
@@ -399,6 +460,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="password" icon={<Lock className="h-4 w-4" />} error={errors.password}>
                       <input
                         name="password"
+                        value={form.password ?? ""}
+                        onChange={onChangeSetForm}
                         type="password"
                         autoComplete="new-password"
                         placeholder="Password"
@@ -408,6 +471,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                     <Field name="confirmPassword" icon={<Shield className="h-4 w-4" />} error={errors.confirmPassword}>
                       <input
                         name="confirmPassword"
+                        value={form.confirmPassword ?? ""}
+                        onChange={onChangeSetForm}
                         type="password"
                         autoComplete="new-password"
                         placeholder="Confirm password"
@@ -422,6 +487,8 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
                         name="agreeToTerms"
                         id="agreeToTerms"
                         type="checkbox"
+                        checked={agreeToTerms}
+                        onChange={(e) => setAgreeToTerms(e.target.checked)}
                         aria-invalid={!!errors.agreeToTerms}
                         aria-describedby={errors.agreeToTerms ? "agreeToTerms-error" : undefined}
                         className="w-4 h-4 mt-0.5 rounded accent-primary shrink-0"
@@ -445,8 +512,10 @@ export function AuthForm({ initialMode = "login", className }: AuthFormProps) {
               <motion.div variants={rowVariants}>
                 <button
                   type="submit"
-                  className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold py-2.5 px-6 rounded-xl hover:opacity-90 active:scale-[0.99] transition-all text-sm"
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground font-semibold py-2.5 px-6 rounded-xl hover:opacity-90 active:scale-[0.99] transition-all text-sm disabled:opacity-60"
                 >
+                  {loading && <Loader2 className="h-4 w-4 animate-spin" />}
                   {isLogin ? "Sign In" : "Create Account"}
                 </button>
               </motion.div>

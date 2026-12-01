@@ -1,46 +1,44 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AuthForm } from "@/components/auth-page/premium-auth";
-import { House } from "lucide-react";
-import Particles from "@/components/landing-page/Particles";
+import AuthLayout from "./AuthLayout";
+
+// Demo accounts from the centralized mock data (frontend demonstration only)
+const demoAccounts = [
+  { role: "Student", email: "student@hexel.com", password: "student123" },
+  { role: "New student", email: "new.student@hexel.com", password: "student123" },
+  { role: "Instructor", email: "instructor@hexel.com", password: "instructor123" },
+  { role: "Admin", email: "admin@hexel.com", password: "admin123" },
+  { role: "Manager", email: "manager@hexel.com", password: "manager123" },
+];
 
 export default function AuthPage() {
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect") ?? undefined;
+  const initialMode = searchParams.get("mode") === "signup" ? "signup" : "login";
+
   return (
-    <div className="min-h-screen w-full flex flex-col overflow-hidden justify-center items-center px-4 py-8 relative">
-      {/* Particles layer */}
-      <div className="absolute inset-0 z-0 w-full h-screen">
-        <Particles
-          particleColors={["#004d41", "#000000"]}
-          particleCount={150}
-          particleSpread={10}
-          speed={0.2}
-          particleBaseSize={80}
-          moveParticlesOnHover={false}
-          alphaParticles={false}
-          disableRotation={false}
-          pixelRatio={1}
-        />
+    <AuthLayout>
+      <div className="bg-white border border-neutral-200/80 shadow-2xl rounded-3xl overflow-hidden">
+        {redirectTo?.startsWith("/courses/") && (
+          <p className="bg-greenx px-5 py-2.5 text-center text-xs font-medium text-white">
+            Sign in or create an account to continue your enrollment request.
+          </p>
+        )}
+        <AuthForm initialMode={initialMode} redirectTo={redirectTo} />
       </div>
 
-      {/* Back to Home */}
-      {/* Home button */}
-      <Link
-        href="/"
-        aria-label="Back to home"
-        className="group absolute top-5 left-5 z-30 inline-flex items-center gap-2 rounded-full border-2 border-greenx bg-white px-4 py-2 text-sm font-semibold text-greenx shadow-sm transition-all duration-200 hover:bg-greenx hover:text-white hover:shadow-md active:scale-95"
-      >
-        <House className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5" />
-        Home
-      </Link>
-
-      {/* Card */}
-      <div className="w-full max-w-lg z-10">
-        <div className="bg-white border border-neutral-200/80 shadow-2xl rounded-3xl overflow-hidden">
-          <AuthForm />
-        </div>
+      <div className="mt-4 rounded-2xl border border-neutral-200 bg-white/95 p-4 text-xs shadow-sm">
+        <p className="font-semibold text-neutral-800">Demo accounts (mock authentication, not secure)</p>
+        <ul className="mt-2 grid grid-cols-1 gap-1 sm:grid-cols-2">
+          {demoAccounts.map((account) => (
+            <li key={account.email} className="text-neutral-600">
+              <span className="font-semibold text-greenx">{account.role}:</span> {account.email} / {account.password}
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

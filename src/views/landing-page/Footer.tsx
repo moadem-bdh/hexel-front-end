@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { FaInstagram, FaLinkedin, FaXTwitter } from "react-icons/fa6";
-import { FiSend } from "react-icons/fi";
+import { Send } from "lucide-react";
 import MotionButton from "@/components/landing-page/motion-button";
 
 const EMAIL = "hello@hexel.com";
@@ -11,10 +10,11 @@ const sections = [
   {
     title: "Explore",
     links: [
-      { name: "Home", href: "#" },
-      { name: "About", href: "#about" },
-      { name: "Programs", href: "#training" },
-      { name: "FAQ", href: "#faq" },
+      { name: "Home", href: "/" },
+      { name: "About", href: "/#about" },
+      { name: "Programs", href: "/#training" },
+      { name: "Courses", href: "/courses" },
+      { name: "FAQ", href: "/#faq" },
     ],
   },
   {
@@ -28,10 +28,22 @@ const sections = [
   },
 ];
 
+// Shows an SVG file in the current text color (via CSS mask)
+function BrandIcon({ src }: { src: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="block size-5 bg-current"
+      style={{ mask: `url(${src}) center / contain no-repeat`, WebkitMask: `url(${src}) center / contain no-repeat` }}
+    />
+  );
+}
+
 const socialLinks = [
-  { icon: <FaInstagram className="size-5" />, href: "https://instagram.com", label: "Instagram" },
-  { icon: <FaXTwitter className="size-5" />, href: "https://x.com", label: "X" },
-  { icon: <FaLinkedin className="size-5" />, href: "https://linkedin.com", label: "LinkedIn" },
+  // Brand logos come from /public (Lucide has no brand icons)
+  { icon: <BrandIcon src="/assets/icons/instagram.svg" />, href: "https://instagram.com", label: "Instagram" },
+  { icon: <BrandIcon src="/assets/icons/x.svg" />, href: "https://x.com", label: "X" },
+  { icon: <BrandIcon src="/assets/icons/linkedin.svg" />, href: "https://linkedin.com", label: "LinkedIn" },
 ];
 
 const legalLinks = [
@@ -142,7 +154,7 @@ export default function Footer() {
               textHoverColor="#004d41"
               iconColor="#004d41"
               classes="mt-3"
-              icon={<FiSend className="text-greenx transition-colors duration-500" size={18} />}
+              icon={<Send className="text-greenx transition-colors duration-500" size={18} />}
             />
           </form>
         </div>

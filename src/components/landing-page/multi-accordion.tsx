@@ -1,7 +1,7 @@
 "use client";
 import React, { ReactNode, isValidElement, useId } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiPlus } from "react-icons/fi";
+import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type AccordionContextType = {
@@ -158,7 +158,7 @@ export function AccordionHeader({
               : "bg-black/5 text-black group-hover:bg-black/10",
           )}
         >
-          <FiPlus size={16} />
+          <Plus size={16} />
         </span>
       )}
     </button>

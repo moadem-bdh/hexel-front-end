@@ -9,7 +9,8 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { FiArrowUpRight, FiBarChart2, FiClock } from "react-icons/fi";
+import { ArrowUpRight, BarChart3, Clock } from "lucide-react";
+import MotionButton from "@/components/landing-page/motion-button";
 
 type Program = {
   id: string;
@@ -33,7 +34,7 @@ const programs: Program[] = [
     duration: "12 weeks",
     level: "Beginner",
     image: "/assets/images/about-test-1.png",
-    href: "#contact",
+    href: "/courses/c1",
   },
   {
     id: "02",
@@ -44,7 +45,7 @@ const programs: Program[] = [
     duration: "8 weeks",
     level: "Beginner",
     image: "/assets/images/about-test-2.png",
-    href: "#contact",
+    href: "/courses/c2",
   },
   {
     id: "03",
@@ -55,7 +56,7 @@ const programs: Program[] = [
     duration: "6 weeks",
     level: "All levels",
     image: "/assets/images/about-test-3.png",
-    href: "#contact",
+    href: "/courses/c3",
   },
   {
     id: "04",
@@ -66,7 +67,7 @@ const programs: Program[] = [
     duration: "10 weeks",
     level: "Intermediate",
     image: "/assets/images/hero-image.png",
-    href: "#contact",
+    href: "/courses/c4",
   },
   {
     id: "05",
@@ -77,7 +78,7 @@ const programs: Program[] = [
     duration: "6 weeks",
     level: "Beginner",
     image: "/assets/images/about-test-3.png",
-    href: "#contact",
+    href: "/courses/c5",
   },
   {
     id: "06",
@@ -88,7 +89,7 @@ const programs: Program[] = [
     duration: "8 weeks",
     level: "All levels",
     image: "/assets/images/about-test-1.png",
-    href: "#contact",
+    href: "/courses/c6",
   },
 ];
 
@@ -275,7 +276,7 @@ const TrainingCard = ({
                 {program.id}
               </span>
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-black transition-all duration-300 group-hover:-rotate-45 group-hover:bg-black group-hover:text-white">
-                <FiArrowUpRight size={20} />
+                <ArrowUpRight size={20} />
               </span>
             </div>
 
@@ -299,10 +300,10 @@ const TrainingCard = ({
 
               <div className="mt-4 flex flex-wrap gap-2 font-rubik text-sm">
                 <span className="flex items-center gap-1.5 rounded-full border-2 border-white/40 px-3 py-1 text-white">
-                  <FiClock size={14} /> {program.duration}
+                  <Clock size={14} /> {program.duration}
                 </span>
                 <span className="flex items-center gap-1.5 rounded-full border-2 border-white/40 px-3 py-1 text-white">
-                  <FiBarChart2 size={14} /> {program.level}
+                  <BarChart3 size={14} /> {program.level}
                 </span>
               </div>
             </div>
@@ -351,6 +352,10 @@ export default function Training() {
           {programs.map((program, index) => (
             <TrainingCard key={program.id} program={program} index={index} />
           ))}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <MotionButton label="View all courses" href="/courses" />
         </div>
       </div>
     </section>

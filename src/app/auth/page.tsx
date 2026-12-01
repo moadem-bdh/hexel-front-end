@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import AuthPage from "@/views/auth/AuthPage";
 
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <AuthPage />;
+  // AuthPage reads ?redirect= and ?mode= with useSearchParams
+  return (
+    <Suspense>
+      <AuthPage />
+    </Suspense>
+  );
 }
