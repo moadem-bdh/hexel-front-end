@@ -116,7 +116,9 @@ export default function AssignmentsManager() {
         title="Delete this assignment?"
         message={`"${toDelete?.title}" and all its submissions will be deleted.`}
         onConfirm={async () => {
-          await deleteAssignment(toDelete!.id);
+          // Real null check: the React Compiler reads what this callback uses during render
+          if (!toDelete) return;
+          await deleteAssignment(toDelete.id);
           showToast("Assignment deleted");
         }}
       />

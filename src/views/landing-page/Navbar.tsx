@@ -10,7 +10,6 @@ import { useAuth, dashboardHome } from "@/contexts/AuthContext";
 const navItems = [
   { label: "Home", href: "/" },
   { label: "About", href: "/#about" },
-  { label: "Our Training", href: "/#training" },
   { label: "Courses", href: "/courses" },
   { label: "FAQ", href: "/#faq" },
   { label: "Contact", href: "#contact" },

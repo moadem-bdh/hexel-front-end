@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* ─── shadcn/ui CSS Custom Properties ─── */
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -72,17 +71,35 @@
   --color-ring: hsl(var(--ring));
 }
 
-/* ─── Base ─── */
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 
-/* ─── Fonts ─── */
+::-webkit-scrollbar-thumb {
+  background: #004d41;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ffffff ;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #002b26;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 /* Gilroy */
 @font-face {
@@ -110,7 +127,8 @@ html {
 }
 @font-face {
   font-family: "Rubik";
-  src: url("/fonts/rubik-font/Rubik-Italic-VariableFont_wght.ttf") format("truetype");
+  src: url("/fonts/rubik-font/Rubik-Italic-VariableFont_wght.ttf")
+    format("truetype");
   font-weight: 300 900;
   font-style: italic;
   font-display: swap;
@@ -118,31 +136,71 @@ html {
 
 /* ─── animate-in helper keyframes (used by premium-auth) ─── */
 @keyframes auth-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes auth-slide-from-bottom {
-  from { opacity: 0; transform: translateY(4px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes auth-slide-from-right {
-  from { opacity: 0; transform: translateX(20px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes auth-slide-from-top {
-  from { opacity: 0; transform: translateY(-20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-.animate-in { animation-fill-mode: both; animation-duration: 250ms; }
-.fade-in-50, .fade-in-0 { animation-name: auth-fade-in; }
-.slide-in-from-bottom-1  { animation-name: auth-slide-from-bottom; }
-.slide-in-from-right-5   { animation-name: auth-slide-from-right; }
-.slide-in-from-top-5     { animation-name: auth-slide-from-top; }
+.animate-in {
+  animation-fill-mode: both;
+  animation-duration: 250ms;
+}
+.fade-in-50,
+.fade-in-0 {
+  animation-name: auth-fade-in;
+}
+.slide-in-from-bottom-1 {
+  animation-name: auth-slide-from-bottom;
+}
+.slide-in-from-right-5 {
+  animation-name: auth-slide-from-right;
+}
+.slide-in-from-top-5 {
+  animation-name: auth-slide-from-top;
+}
 /* ─── Dot graph card (dashboard) ─── */
 @keyframes dgc-pop {
-  0%   { opacity: 0; transform: translateY(10px) scale(0); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 .dgc-dot {
   opacity: 0;
@@ -150,5 +208,8 @@ html {
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .dgc-dot { animation: none; opacity: 1; }
+  .dgc-dot {
+    animation: none;
+    opacity: 1;
+  }
 }

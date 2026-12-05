@@ -17,6 +17,7 @@ import Avatar from "@/components/ui/Avatar";
 import Modal, { ModalActions } from "@/components/ui/Modal";
 import { Input, Textarea } from "@/components/ui/Field";
 import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 
 function GradeDialog({ submission, onClose }: { submission: Submission; onClose: () => void }) {
   const { data, gradeSubmission } = usePlatform();
@@ -95,12 +96,12 @@ export default function SubmissionsReview() {
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search by student" />
         <FilterSelect label="Assignment" value={assignmentId} onChange={setAssignmentId} options={[{ value: "all", label: "All assignments" }, ...assignments.map((a) => ({ value: a.id, label: a.title }))]} />
-        <FilterSelect
+        <StatusFilter
           label="Status"
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: "Any status" },
+            { value: "all", label: "All" },
             { value: "submitted", label: "To review" },
             { value: "late", label: "Late" },
             { value: "graded", label: "Graded" },

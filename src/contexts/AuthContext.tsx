@@ -2,10 +2,11 @@
 
 // AUTH CONTEXT (FRONTEND DEMONSTRATION ONLY)
 // Keeps the logged-in user in localStorage. This is NOT secure authentication:
-// it only lets you try the platform as a student, instructor or admin.
+// it only lets you try the platform as a student, instructor, manager or admin.
 
 import { createContext, useContext, type PropsWithChildren } from "react";
-import type { AuthSession, Role, User } from "@/data/types";
+import type { AuthSession, Manager, Role, User } from "@/data/types";
+import { can as roleCan, type Permission } from "@/data/permissions";
 import { getUser } from "@/data/selectors";
 import { usePlatform } from "@/contexts/PlatformContext";
 import * as api from "@/services/mockApi";
@@ -65,6 +66,12 @@ function useAuthState() {
     updateItem(`${session.role}s` as UserCollection, session.userId, result.patch);
   }
 
+  // Permission check for the logged-in user, including what the admin granted them
+  function can(permission: Permission) {
+    const granted = session?.role === "manager" ? (user as Manager | undefined)?.grantedPermissions : undefined;
+    return roleCan(session?.role, permission, granted);
+  }
+
   return {
     session,
     role: session?.role,
@@ -76,6 +83,7 @@ function useAuthState() {
     logout,
     resetPassword,
     updateProfile,
+    can,
   };
 }
 

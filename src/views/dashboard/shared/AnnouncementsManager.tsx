@@ -164,7 +164,9 @@ export default function AnnouncementsManager() {
         title="Delete this announcement?"
         message="It will disappear for its whole audience."
         onConfirm={async () => {
-          await deleteAnnouncement(toDelete!.id);
+          // Real null check: the React Compiler reads what this callback uses during render
+          if (!toDelete) return;
+          await deleteAnnouncement(toDelete.id);
           showToast("Announcement deleted");
         }}
       />

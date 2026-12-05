@@ -9,7 +9,6 @@ import type { Role } from "@/data/types";
 import { useAuth, dashboardHome } from "@/contexts/AuthContext";
 import { usePlatform } from "@/contexts/PlatformContext";
 import { cn } from "@/lib/utils";
-import { can } from "@/data/permissions";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import NotificationBell from "./NotificationBell";
@@ -34,7 +33,7 @@ function AccessDenied({ message, href }: { message: string; href: string }) {
 
 // `roles`: who may open this dashboard (manager + admin share the management one)
 export default function DashboardShell({ roles, children }: { roles: Role[]; children: ReactNode }) {
-  const { user, session, ready, logout } = useAuth();
+  const { user, session, ready, logout, can } = useAuth();
   const { hydrated } = usePlatform();
   const pathname = usePathname();
   const router = useRouter();
@@ -74,9 +73,9 @@ export default function DashboardShell({ roles, children }: { roles: Role[]; chi
   const isActive = (href: string) => (href === home ? pathname === home : pathname.startsWith(href));
   // The page being visited, and whether this role has its permission
   const current = navigation[role].find((item) => isActive(item.href));
-  const allowed = !current?.permission || can(role, current.permission);
+  const allowed = !current?.permission || can(current.permission);
   // Sidebar only lists what this role is allowed to see
-  const items = navigation[role].filter((item) => !item.permission || can(role, item.permission));
+  const items = navigation[role].filter((item) => !item.permission || can(item.permission));
 
   async function handleLogout() {
     // Leave first so the "not logged in" redirect above doesn't kick in

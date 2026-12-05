@@ -13,6 +13,7 @@ import {
   Megaphone,
   NotebookPen,
   Settings,
+  ShieldCheck,
   UserRound,
   Users,
 } from "lucide-react";
@@ -53,7 +54,7 @@ const instructorItems: NavItem[] = [
   { label: "My Profile", href: `${I}/profile`, icon: <UserRound className={icon} /> },
 ];
 
-// Shared by managers and admins, filtered with src/data/permissions.ts
+// Shared by admins and managers, filtered with src/data/permissions.ts
 const managementItems: NavItem[] = [
   { label: "Overview", href: M, icon: <LayoutDashboard className={icon} /> },
   { label: "Courses", href: `${M}/courses`, icon: <BookOpen className={icon} />, permission: "courses.manage" },
@@ -67,6 +68,7 @@ const managementItems: NavItem[] = [
   { label: "Attendance", href: `${M}/attendance`, icon: <ClipboardCheck className={icon} />, permission: "attendance.manage" },
   { label: "Announcements", href: `${M}/announcements`, icon: <Megaphone className={icon} />, permission: "announcements.publish" },
   { label: "Payments", href: `${M}/payments`, icon: <CreditCard className={icon} />, permission: "payments.manage" },
+  { label: "Team & Roles", href: `${M}/team`, icon: <ShieldCheck className={icon} />, permission: "team.manage" },
   { label: "Settings", href: `${M}/settings`, icon: <Settings className={icon} />, permission: "settings.manage" },
   { label: "My Profile", href: `${M}/profile`, icon: <UserRound className={icon} /> },
 ];

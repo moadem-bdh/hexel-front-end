@@ -321,8 +321,8 @@ const TrainingCard = ({
 export default function Training() {
   return (
     <section
-      id="training"
-      aria-labelledby="training-title"
+      id="courses"
+      aria-labelledby="courses-title"
       className="relative z-10 w-full overflow-hidden  py-18 text-black"
     >
       {/* ---------- Content ---------- */}
@@ -331,10 +331,10 @@ export default function Training() {
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <div className="flex flex-wrap items-center justify-center gap-4">
             <h2
-              id="training-title"
+              id="courses-title"
               className="font-gilroy text-5xl font-extrabold uppercase tracking-[0.2em] text-greenx md:text-6xl"
             >
-              Our Training
+              Our Courses
             </h2>
           </div>
 

@@ -7,8 +7,8 @@ import { useToast } from "@/contexts/ToastContext";
 import { findById, getStudentEnrollments } from "@/data/selectors";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/format";
 import PageHeader from "@/components/ui/PageHeader";
+import StatusFilter from "@/components/ui/StatusFilter";
 import Button from "@/components/ui/Button";
-import Tabs from "@/components/ui/Tabs";
 import DataTable from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Avatar from "@/components/ui/Avatar";
@@ -135,14 +135,12 @@ export default function AdminEnrollments() {
     <div>
       <PageHeader title="Enrollments" description="Review enrollment requests. Approving gives the student access to that course only." />
 
-      <Tabs
+      <StatusFilter
+        className="mb-5"
+        label="Enrollment status"
         value={tab}
         onChange={setTab}
-        tabs={["all", ...statuses].map((s) => ({
-          value: s,
-          label: s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1),
-          count: s === "all" ? filtered.length : filtered.filter((e) => e.status === s).length,
-        }))}
+        options={["all", ...statuses].map((s) => ({ value: s, count: s === "all" ? filtered.length : filtered.filter((e) => e.status === s).length }))}
       />
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search student or course" />

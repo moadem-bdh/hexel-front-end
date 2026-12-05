@@ -14,7 +14,8 @@ import IconButton from "@/components/ui/IconButton";
 import DataTable from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import Toolbar, { SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 import CourseForm from "@/components/forms/CourseForm";
 
 export default function AdminCourses() {
@@ -52,12 +53,12 @@ export default function AdminCourses() {
 
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search courses" />
-        <FilterSelect
+        <StatusFilter
           label="Status"
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: "Any status" },
+            { value: "all", label: "All" },
             { value: "published", label: "Published" },
             { value: "draft", label: "Draft" },
             { value: "archived", label: "Archived" },
@@ -146,7 +147,9 @@ export default function AdminCourses() {
             : `"${toDelete?.title}" will be permanently deleted.`
         }
         onConfirm={async () => {
-          await deleteCourse(toDelete!.id);
+          // Real null check: the React Compiler reads what this callback uses during render
+          if (!toDelete) return;
+          await deleteCourse(toDelete.id);
           showToast("Course deleted");
         }}
       />

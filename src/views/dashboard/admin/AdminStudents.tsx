@@ -15,6 +15,7 @@ import Modal from "@/components/ui/Modal";
 import StatCard from "@/components/ui/StatCard";
 import { Select } from "@/components/ui/Field";
 import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 import { BookOpen, ClipboardCheck, CreditCard } from "lucide-react";
 
 function StudentProfile({ student, onClose }: { student: Student; onClose: () => void }) {
@@ -113,12 +114,12 @@ export default function AdminStudents() {
 
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search name, email, phone" />
-        <FilterSelect
+        <StatusFilter
           label="Account status"
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: "Any status" },
+            { value: "all", label: "All" },
             { value: "active", label: "Active" },
             { value: "inactive", label: "Inactive" },
             { value: "suspended", label: "Suspended" },

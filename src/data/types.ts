@@ -1,5 +1,7 @@
 // TYPES OF THE PLATFORM DATA (DATA STRUCTURE)
 
+import type { Permission } from "./permissions";
+
 export type Role = "student" | "instructor" | "admin" | "manager";
 export type AccountStatus = "active" | "inactive" | "suspended";
 
@@ -19,7 +21,8 @@ type BaseUser = {
 export type Student = BaseUser & { city?: string };
 export type Instructor = BaseUser & { specialty: string };
 export type Admin = BaseUser;
-export type Manager = BaseUser;
+// grantedPermissions: extra access the admin gave this manager (e.g. payments)
+export type Manager = BaseUser & { grantedPermissions?: Permission[] };
 
 export type User = Student | Instructor | Admin | Manager;
 

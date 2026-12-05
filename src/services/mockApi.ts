@@ -7,6 +7,7 @@
 // Passwords are compared in the browser and nothing is secure.
 
 import type {
+  Admin,
   AttendanceRecord,
   AttendanceStatus,
   Announcement,
@@ -16,6 +17,7 @@ import type {
   Enrollment,
   EnrollmentStatus,
   Instructor,
+  Manager,
   Notification,
   Payment,
   PlatformData,
@@ -27,6 +29,7 @@ import type {
   Submission,
 } from "@/data/types";
 import { createId, todayString } from "@/lib/format";
+import type { Permission } from "@/data/permissions";
 
 // Simulated network latency, used inside the mock blocks only
 const wait = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -232,6 +235,63 @@ export async function saveInstructor(input: Omit<Instructor, "id" | "joinedAt" |
   // BACKEND INTEGRATION END
 
   return instructor;
+}
+
+// ─── TEAM & ROLES (admin only) ───────────────────────────────────────────
+
+export type StaffRole = "admin" | "manager" | "instructor";
+
+export const demoPasswords: Record<StaffRole, string> = {
+  admin: "admin123",
+  manager: "manager123",
+  instructor: "instructor123",
+};
+
+export async function createStaffAccount(input: {
+  fullName: string;
+  email: string;
+  phone: string;
+  role: StaffRole;
+  specialty?: string;
+}): Promise<Admin | Manager | Instructor> {
+  // BACKEND INTEGRATION START
+
+  // Mock implementation for now.
+  // Replace this logic with the corresponding backend API call later.
+  // A real backend would send an invitation email instead of setting a password.
+  await wait();
+  const { role, specialty, ...rest } = input;
+  const prefix = { admin: "a", manager: "mg", instructor: "i" }[role];
+  const base = { ...rest, id: createId(prefix), status: "active" as const, joinedAt: now(), password: demoPasswords[role] };
+  const user = role === "instructor" ? { ...base, specialty: specialty || "Not set" } : role === "manager" ? { ...base, grantedPermissions: [] } : base;
+
+  // BACKEND INTEGRATION END
+
+  return user;
+}
+
+export async function changeUserRole(userId: string, from: StaffRole, to: StaffRole) {
+  // BACKEND INTEGRATION START
+
+  // Mock implementation for now.
+  // Replace this logic with the corresponding backend API call later.
+  await wait();
+
+  // BACKEND INTEGRATION END
+
+  return { userId, from, to };
+}
+
+export async function updateManagerPermissions(managerId: string, grantedPermissions: Permission[]) {
+  // BACKEND INTEGRATION START
+
+  // Mock implementation for now.
+  // Replace this logic with the corresponding backend API call later.
+  await wait(200);
+
+  // BACKEND INTEGRATION END
+
+  return { managerId, grantedPermissions };
 }
 
 // ─── SESSIONS ────────────────────────────────────────────────────────────

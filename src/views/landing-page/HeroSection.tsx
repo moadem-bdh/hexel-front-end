@@ -74,8 +74,8 @@ export default function HeroSection() {
 
           <div className="flex flex-wrap items-center gap-4">
             <MotionButton
-              label="Explore Programs"
-              href="#training"
+              label="Explore Courses"
+              href="/courses"
               bgColor="#000"
               color="#fff"
               textColor="#fff"

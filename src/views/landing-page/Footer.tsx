@@ -12,7 +12,6 @@ const sections = [
     links: [
       { name: "Home", href: "/" },
       { name: "About", href: "/#about" },
-      { name: "Programs", href: "/#training" },
       { name: "Courses", href: "/courses" },
       { name: "FAQ", href: "/#faq" },
     ],

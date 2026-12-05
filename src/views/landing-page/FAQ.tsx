@@ -21,7 +21,7 @@ const questions: {
   {
     question: "How are the programs delivered?",
     answer:
-      "Programs combine guided sessions, practical assignments, feedback, and projects that you can add to your portfolio.",
+      "Courses combine guided sessions, practical assignments, feedback, and projects that you can add to your portfolio.",
   },
   {
     question: "How long does a program take?",

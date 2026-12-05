@@ -12,7 +12,8 @@ import IconButton from "@/components/ui/IconButton";
 import DataTable from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Avatar from "@/components/ui/Avatar";
-import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import Toolbar, { SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 import InstructorForm from "@/components/forms/InstructorForm";
 
 export default function AdminInstructors() {
@@ -49,12 +50,12 @@ export default function AdminInstructors() {
 
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search instructors" />
-        <FilterSelect
+        <StatusFilter
           label="Status"
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: "Any status" },
+            { value: "all", label: "All" },
             { value: "active", label: "Active" },
             { value: "inactive", label: "Inactive" },
           ]}

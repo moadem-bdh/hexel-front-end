@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Award, BookOpen, CalendarDays, Clock, CreditCard, FileCheck, GraduationCap, UserCheck, Users, Wallet } from "lucide-react";
 import { usePlatform } from "@/contexts/PlatformContext";
 import { useAuth } from "@/contexts/AuthContext";
-import { can } from "@/data/permissions";
 import { findById, isUpcoming, outstandingOf } from "@/data/selectors";
 import { formatCurrency, formatDate } from "@/lib/format";
 import Card, { CardHeader } from "@/components/ui/Card";
@@ -16,8 +15,8 @@ type Activity = { id: string; date: string; icon: ReactNode; text: string };
 
 export default function AdminOverview() {
   const { data } = usePlatform();
-  const { role } = useAuth();
-  const showMoney = can(role, "overview.revenue");
+  const { role, can } = useAuth();
+  const showMoney = can("overview.revenue");
 
   const pending = data.enrollments.filter((e) => e.status === "pending").sort((a, b) => b.requestedAt.localeCompare(a.requestedAt));
   const activeStudents = new Set(data.enrollments.filter((e) => e.status === "approved").map((e) => e.studentId));

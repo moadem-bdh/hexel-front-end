@@ -9,10 +9,10 @@ import { findById, getStudentEnrollments } from "@/data/selectors";
 import type { Enrollment } from "@/data/types";
 import { formatDate } from "@/lib/format";
 import PageHeader from "@/components/ui/PageHeader";
+import StatusFilter from "@/components/ui/StatusFilter";
 import DataTable from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
-import Tabs from "@/components/ui/Tabs";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 const statusTabs = ["all", "pending", "approved", "rejected", "completed", "cancelled"];
@@ -36,14 +36,12 @@ export default function StudentEnrollments() {
         actions={<Button href="/courses">Browse courses</Button>}
       />
 
-      <Tabs
+      <StatusFilter
+        className="mb-5"
+        label="Enrollment status"
         value={tab}
         onChange={setTab}
-        tabs={statusTabs.map((status) => ({
-          value: status,
-          label: status === "all" ? "All" : status.charAt(0).toUpperCase() + status.slice(1),
-          count: status === "all" ? enrollments.length : enrollments.filter((e) => e.status === status).length,
-        }))}
+        options={statusTabs.map((status) => ({ value: status, count: status === "all" ? enrollments.length : enrollments.filter((e) => e.status === status).length }))}
       />
 
       <DataTable
@@ -98,7 +96,9 @@ export default function StudentEnrollments() {
         message="Your enrollment request will be cancelled. You can send a new one later."
         confirmLabel="Cancel request"
         onConfirm={async () => {
-          await changeEnrollmentStatus(toCancel!.id, "cancelled");
+          // Real null check: the React Compiler reads what this callback uses during render
+          if (!toCancel) return;
+          await changeEnrollmentStatus(toCancel.id, "cancelled");
           showToast("Enrollment request cancelled");
         }}
       />

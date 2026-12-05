@@ -13,6 +13,7 @@ import DataTable from "@/components/ui/DataTable";
 import StatusBadge from "@/components/ui/StatusBadge";
 import StatCard from "@/components/ui/StatCard";
 import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 import PaymentForm from "@/components/forms/PaymentForm";
 
 export default function AdminPayments() {
@@ -58,12 +59,12 @@ export default function AdminPayments() {
       <div>
         <Toolbar>
           <SearchInput value={search} onChange={setSearch} placeholder="Search student or course" />
-          <FilterSelect
+          <StatusFilter
             label="Status"
             value={status}
             onChange={setStatus}
             options={[
-              { value: "all", label: "Any status" },
+              { value: "all", label: "All" },
               { value: "paid", label: "Paid" },
               { value: "partial", label: "Partial" },
               { value: "pending", label: "Pending" },

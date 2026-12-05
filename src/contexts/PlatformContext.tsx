@@ -8,6 +8,7 @@
 
 import { createContext, useContext, type PropsWithChildren } from "react";
 import type {
+  Admin,
   AttendanceStatus,
   Announcement,
   Assignment,
@@ -15,6 +16,7 @@ import type {
   Course,
   EnrollmentStatus,
   Instructor,
+  Manager,
   Payment,
   PlatformData,
   Resource,
@@ -25,6 +27,8 @@ import type {
 import { createInitialData } from "@/data/mockData";
 import { findById, getCourseStudents, getEnrollment } from "@/data/selectors";
 import * as api from "@/services/mockApi";
+import type { StaffRole } from "@/services/mockApi";
+import type { Permission } from "@/data/permissions";
 import { createPersistentStore, useHydrated } from "@/lib/persistentStore";
 
 // Saved in localStorage under this key
@@ -149,6 +153,44 @@ function usePlatformState() {
     const { id, createdAt, ...rest } = course;
     void createdAt;
     await saveCourse({ ...rest, instructorId }, id);
+  }
+
+  // ─── TEAM & ROLES (admin only) ─────────────────────────────────────────
+
+  async function createStaffMember(input: Parameters<typeof api.createStaffAccount>[0]) {
+    const user = await api.createStaffAccount(input);
+    if (input.role === "instructor") addItem("instructors", user as Instructor);
+    else if (input.role === "manager") addItem("managers", user as Manager);
+    else addItem("admins", user as Admin);
+    return user;
+  }
+
+  // Moves the account to another collection, keeping its id so notifications still match
+  async function changeStaffRole(userId: string, from: StaffRole, to: StaffRole) {
+    if (from === to) return;
+    if (from === "instructor" && data.courses.some((c) => c.instructorId === userId)) {
+      throw new Error("Reassign this instructor's courses before changing their role.");
+    }
+    if (from === "admin" && data.admins.length <= 1) throw new Error("The platform needs at least one admin.");
+    const account = findById(data[`${from}s`], userId);
+    if (!account) return;
+
+    await api.changeUserRole(userId, from, to);
+    const { specialty, grantedPermissions, ...base } = account as Admin & Partial<Instructor> & Partial<Manager>;
+    void grantedPermissions;
+    setData((prev) => {
+      const next = { ...prev, [`${from}s`]: (prev[`${from}s`] as { id: string }[]).filter((u) => u.id !== userId) };
+      if (to === "instructor") next.instructors = [{ ...base, specialty: specialty ?? "Not set" }, ...prev.instructors];
+      else if (to === "manager") next.managers = [{ ...base, grantedPermissions: [] }, ...prev.managers];
+      else next.admins = [base, ...prev.admins];
+      return next;
+    });
+    notify(userId, "Your role changed", `An admin changed your role to ${to}. Sign in again to open your new dashboard.`);
+  }
+
+  async function setManagerPermissions(managerId: string, grantedPermissions: Permission[]) {
+    await api.updateManagerPermissions(managerId, grantedPermissions);
+    updateItem("managers", managerId, { grantedPermissions });
   }
 
   // ─── SESSIONS ──────────────────────────────────────────────────────────
@@ -276,6 +318,9 @@ function usePlatformState() {
     updateStudent,
     saveInstructor,
     assignCourseInstructor,
+    createStaffMember,
+    changeStaffRole,
+    setManagerPermissions,
     saveSession,
     saveResource,
     deleteResource,

@@ -13,6 +13,7 @@ import StatusBadge from "@/components/ui/StatusBadge";
 import Avatar from "@/components/ui/Avatar";
 import Button from "@/components/ui/Button";
 import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 import RejectEnrollmentDialog from "@/components/forms/RejectEnrollmentDialog";
 
 export default function InstructorStudents() {
@@ -53,12 +54,12 @@ export default function InstructorStudents() {
       <Toolbar>
         <SearchInput value={search} onChange={setSearch} placeholder="Search students" />
         <FilterSelect label="Course" value={courseId} onChange={setCourseId} options={[{ value: "all", label: "All my courses" }, ...courses.map((c) => ({ value: c.id, label: c.title }))]} />
-        <FilterSelect
+        <StatusFilter
           label="Enrollment status"
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: "Any status" },
+            { value: "all", label: "All" },
             { value: "approved", label: "Approved" },
             { value: "pending", label: "Pending" },
             { value: "completed", label: "Completed" },

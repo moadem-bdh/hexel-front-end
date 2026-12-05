@@ -12,6 +12,7 @@ import IconButton from "@/components/ui/IconButton";
 import EmptyState from "@/components/ui/EmptyState";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Toolbar, { FilterSelect, SearchInput } from "@/components/ui/Toolbar";
+import StatusFilter from "@/components/ui/StatusFilter";
 import ResourceItem, { resourceTypes } from "@/components/dashboard/ResourceItem";
 import ResourceForm from "@/components/forms/ResourceForm";
 
@@ -52,12 +53,12 @@ export default function ResourcesManager() {
         <SearchInput value={search} onChange={setSearch} placeholder="Search resources" />
         <FilterSelect label="Course" value={courseId} onChange={setCourseId} options={[{ value: "all", label: "All courses" }, ...courses.map((c) => ({ value: c.id, label: c.title }))]} />
         <FilterSelect label="Type" value={type} onChange={setType} options={[{ value: "all", label: "All types" }, ...resourceTypes]} />
-        <FilterSelect
+        <StatusFilter
           label="Status"
           value={status}
           onChange={setStatus}
           options={[
-            { value: "all", label: "Any status" },
+            { value: "all", label: "All" },
             { value: "published", label: "Published" },
             { value: "draft", label: "Draft" },
           ]}
@@ -118,7 +119,9 @@ export default function ResourcesManager() {
         title="Delete this resource?"
         message={`"${toDelete?.title}" will be removed for every student.`}
         onConfirm={async () => {
-          await deleteResource(toDelete!.id);
+          // Real null check: the React Compiler reads what this callback uses during render
+          if (!toDelete) return;
+          await deleteResource(toDelete.id);
           showToast("Resource deleted");
         }}
       />
